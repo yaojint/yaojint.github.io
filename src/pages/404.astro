@@ -1,0 +1,32 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="页面不存在" description="你访问的页面不存在或已被移动。" noindex>
+  <section class="section container">
+    <div class="reading not-found">
+      <p class="module-label">ERROR / 404</p>
+      <h1>页面不存在</h1>
+      <p>
+        你访问的页面不存在、已被移动，或内容尚未发布。
+        可以试试下面的入口，或使用站内搜索。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/">返回首页</a>
+        <a class="btn" href="/search/">站内搜索</a>
+        <a class="btn" href="/journal/">探索笔记</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: 40px;
+  }
+
+  .not-found p {
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+/**
+ * 分类 / 标签筛选条。
+ * 无 JavaScript 时：链接形式不可用筛选，但列表完整可见（渐进增强）。
+ */
+interface Props {
+  categories: string[];
+  tags: string[];
+}
+
+const { categories, tags } = Astro.props;
+---
+
+{
+  (categories.length > 0 || tags.length > 0) && (
+    <div class="filter-bar" data-filter-bar>
+      {categories.length > 0 &&
+        categories.map((c) => (
+          <button class="filter-chip" type="button" data-filter-type="category" data-filter-value={c} aria-pressed="false">
+            {c}
+          </button>
+        ))}
+      {tags.length > 0 &&
+        tags.map((t) => (
+          <button class="filter-chip" type="button" data-filter-type="tag" data-filter-value={t} aria-pressed="false">
+            #{t}
+          </button>
+        ))}
+      <button class="filter-chip filter-reset" type="button" data-filter-reset hidden>
+        清除筛选
+      </button>
+    </div>
+  )
+}
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filter-bar]');
+  if (bar) {
+    const chips = [...bar.querySelectorAll<HTMLButtonElement>('.filter-chip[data-filter-value]')];
+    const reset = bar.querySelector<HTMLButtonElement>('[data-filter-reset]');
+    const items = [...document.querySelectorAll<HTMLElement>('[data-filterable]')];
+    const state = { category: '', tag: '' };
+
+    const apply = () => {
+      const active = state.category || state.tag;
+      if (reset) reset.hidden = !active;
+      for (const el of items) {
+        const okCategory = !state.category || el.dataset.category === state.category;
+        const okTag = !state.tag || (el.dataset.tags ?? '').split(' ').includes(state.tag);
+        el.hidden = !(okCategory && okTag);
+      }
+      const count = document.querySelector<HTMLElement>('[data-filter-count]');
+      if (count) {
+        const visible = items.filter((i) => !i.hidden).length;
+        count.textContent = active ? `筛选结果：${visible} 条` : '';
+      }
+    };
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        const type = chip.dataset.filterType as 'category' | 'tag';
+        const value = chip.dataset.filterValue ?? '';
+        const isOn = chip.getAttribute('aria-pressed') === 'true';
+        // 同类型互斥
+        for (const other of chips) {
+          if (other.dataset.filterType === type) other.setAttribute('aria-pressed', 'false');
+        }
+        state[type] = isOn ? '' : value;
+        chip.setAttribute('aria-pressed', String(!isOn));
+        apply();
+      });
+    }
+
+    reset?.addEventListener('click', () => {
+      state.category = '';
+      state.tag = '';
+      for (const chip of chips) chip.setAttribute('aria-pressed', 'false');
+      apply();
+    });
+  }
+</script>

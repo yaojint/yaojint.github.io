@@ -1,0 +1,32 @@
+---
+import { collectionBase, formatDate } from '@/utils/content';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'journal'> | CollectionEntry<'life'>;
+  collection: 'journal' | 'life';
+  showCategory?: boolean;
+}
+
+const { entry, collection, showCategory = true } = Astro.props;
+---
+
+<a href={`${collectionBase(collection)}/${entry.id}/`} class="entry-row">
+  <span class="entry-date">{formatDate(entry.data.date)}</span>
+  <span class="entry-title">
+    {entry.data.title}
+    {
+      showCategory && (
+        <span class="badge-category entry-badge">{entry.data.category}</span>
+      )
+    }
+  </span>
+  <p class="entry-desc">{entry.data.description}</p>
+</a>
+
+<style>
+  .entry-badge {
+    margin-left: 10px;
+    font-weight: 400;
+  }
+</style>

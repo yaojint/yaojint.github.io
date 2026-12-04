@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const { title, description, category, tags } = project.data;
+---
+
+<a href={`/projects/${project.id}/`} class="card project-card">
+  <span class="card-index mono">P-{String(index + 1).padStart(2, '0')}</span>
+  <h3>{title}</h3>
+  <p>{description}</p>
+  <div class="meta">
+    <span class="badge-category">{category}</span>
+    {tags.slice(0, 4).map((t) => <span class="tag">{t}</span>)}
+  </div>
+</a>
+
+<style>
+  .project-card {
+    color: var(--text);
+  }
+
+  .project-card:hover {
+    text-decoration: none;
+  }
+</style>

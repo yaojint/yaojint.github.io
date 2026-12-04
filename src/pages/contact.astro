@@ -1,0 +1,92 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { GITHUB_URL, PUBLIC_EMAIL } from '@/consts';
+---
+
+<BaseLayout
+  title="联系"
+  description="与 yaojint 取得联系：GitHub 入口与其他已确认的公开联系方式。"
+>
+  <section class="section container">
+    <div class="reading">
+      <p class="module-label">CONTACT / 联系</p>
+      <h1>联系我</h1>
+      <p class="page-intro">
+        对项目或笔记有想法、建议或合作意向？欢迎通过以下方式联系。
+        这里只展示已确认可以公开的联系方式。
+      </p>
+
+      <div class="contact-list">
+        <a class="contact-card" href={GITHUB_URL} rel="me noopener" target="_blank">
+          <span class="contact-label mono">GITHUB</span>
+          <strong>github.com/yaojint</strong>
+          <span class="contact-desc">项目代码、Issues 交流与开源协作的首选入口。</span>
+        </a>
+
+        {
+          PUBLIC_EMAIL && (
+            <a class="contact-card" href={`mailto:${PUBLIC_EMAIL}`}>
+              <span class="contact-label mono">EMAIL</span>
+              <strong>{PUBLIC_EMAIL}</strong>
+              <span class="contact-desc">适合较长或正式的沟通。</span>
+            </a>
+          )
+        }
+      </div>
+
+      {
+        !PUBLIC_EMAIL && (
+          <p class="note">
+            目前公开邮箱尚未启用，GitHub 是最可靠的联系渠道。
+          </p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    color: var(--text-muted);
+    margin-bottom: 26px;
+  }
+
+  .contact-list {
+    display: grid;
+    gap: 14px;
+  }
+
+  .contact-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    color: var(--text);
+    transition: border-color var(--dur) var(--ease);
+  }
+
+  .contact-card:hover {
+    border-color: var(--accent);
+    text-decoration: none;
+  }
+
+  .contact-label {
+    font-size: var(--fs-meta);
+    letter-spacing: 0.18em;
+    color: var(--accent-2);
+  }
+
+  .contact-desc {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .note {
+    margin-top: 18px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+  }
+</style>

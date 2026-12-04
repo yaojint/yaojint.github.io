@@ -1,0 +1,27 @@
+---
+interface Props {
+  code: string;
+  title: string;
+  text: string;
+}
+
+const { code, title, text } = Astro.props;
+---
+
+<div class="empty-state">
+  <span class="empty-code">{code}</span>
+  <strong>{title}</strong>
+  <p>{text}</p>
+</div>
+
+<style>
+  .empty-state strong {
+    display: block;
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+  }
+
+  .empty-state p {
+    margin: 0;
+  }
+</style>

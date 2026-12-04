@@ -1,0 +1,47 @@
+---
+import { GITHUB_URL, NAV_ITEMS, SITE_TITLE } from '@/consts';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <span class="mono">© {year}</span> {SITE_TITLE} · 把想法做成作品，把探索写成记录。
+    </div>
+    <nav aria-label="页脚导航">
+      <ul class="footer-nav">
+        {
+          NAV_ITEMS.slice(1).map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+        <li><a href="/rss.xml">RSS</a></li>
+        <li>
+          <a href={GITHUB_URL} rel="me noopener" target="_blank">GitHub</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .footer-nav a {
+    color: var(--text-muted);
+  }
+
+  .footer-nav a:hover {
+    color: var(--accent);
+  }
+</style>

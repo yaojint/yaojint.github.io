@@ -1,0 +1,79 @@
+name: Deploy to GitHub Pages
+
+# main 更新后自动部署；也支持手动触发。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 最小必要权限：读取代码 + 写入 Pages + id-token（Pages 部署要求）
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时刻只允许一次部署；进行中的部署不取消
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 检查 / 构建 / 验证
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装锁定依赖
+        run: npm ci
+
+      - name: 类型检查（astro check）
+        run: npm run check
+
+      - name: 内容校验（schema / slug / 链接 / 封面 alt）
+        run: npm run check:content
+
+      - name: 单元测试（发布规则 / 阅读时间 / 目录 / 相关文章）
+        run: npm run test
+
+      - name: 正式构建
+        run: npm run build
+
+      - name: 生成 Pagefind 搜索索引
+        run: npm run build:search
+
+      - name: 构建产物检查（草稿隔离 / 密钥扫描 / 必备资源）
+        run: npm run check:dist
+
+      - name: 安装 Chrome（浏览器测试）
+        uses: browser-actions/setup-chrome@3d165163faaac88a337a8dc1e4a353e969e68adf # v2.1.0
+
+      - name: 浏览器端 E2E 测试
+        run: npm run test:e2e
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+
+      - name: 上传验证过的产物
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b6aafb5e0fadc0eb955 # v4.0.0
+        with:
+          path: ./dist
+
+  deploy:
+    name: 部署到 GitHub Pages
+    needs: build # 前序检查失败时不会执行部署
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

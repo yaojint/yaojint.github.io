@@ -1,0 +1,142 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Toc from '@/components/Toc.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import {
+  estimateReadingTime,
+  extractToc,
+  formatDate,
+  publishedAndSorted,
+  relatedEntries,
+} from '@/utils/content';
+
+export async function getStaticPaths() {
+  const env = import.meta.env as unknown as Record<string, string | undefined>;
+  // 仅可发布内容生成详情页——草稿不会产生任何公开页面
+  const projects = publishedAndSorted(await getCollection('projects'), env);
+  return projects.map((project) => ({
+    params: { id: project.id },
+    props: { project, all: projects },
+  }));
+}
+
+const { project, all } = Astro.props;
+const { Content } = await render(project);
+const toc = extractToc(project.body ?? '');
+const readingTime = estimateReadingTime(project.body ?? '');
+const related = relatedEntries(project, all, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: project.data.title,
+  description: project.data.description,
+  datePublished: project.data.date.toISOString(),
+  inLanguage: 'zh-CN',
+};
+---
+
+<BaseLayout
+  title={project.data.title}
+  description={project.data.description}
+  ogType="article"
+  publishedTime={project.data.date.toISOString()}
+  readingProgress
+  jsonLd={jsonLd}
+>
+  <article class="section container">
+    <div class="reading">
+      <p class="module-label">PROJECT / 项目</p>
+      <h1>{project.data.title}</h1>
+      <div class="post-meta">
+        <span class="mono">{formatDate(project.data.date)}</span>
+        <span class="badge-category">{project.data.category}</span>
+        <span class="mono">约 {readingTime} 分钟</span>
+      </div>
+      {
+        project.data.tags.length > 0 && (
+          <div class="tag-row">
+            {project.data.tags.map((t) => (
+              <span class="tag">{t}</span>
+            ))}
+          </div>
+        )
+      }
+      {
+        (project.data.repoUrl || project.data.demoUrl) && (
+          <div class="hero-actions link-row">
+            {project.data.repoUrl && (
+              <a class="btn" href={project.data.repoUrl} rel="noopener" target="_blank">
+                代码仓库
+              </a>
+            )}
+            {project.data.demoUrl && (
+              <a class="btn" href={project.data.demoUrl} rel="noopener" target="_blank">
+                在线演示
+              </a>
+            )}
+          </div>
+        )
+      }
+      <Toc items={toc} />
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="reading related" aria-labelledby="related-heading">
+          <h2 id="related-heading">相关项目</h2>
+          <div class="card-grid">
+            {related.map((p, i) => (
+              <ProjectCard project={p} index={i} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <nav class="reading back-nav" aria-label="返回">
+      <a href="/projects/">← 返回项目列表</a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    margin-bottom: 14px;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .link-row {
+    margin-bottom: 22px;
+  }
+
+  .toc {
+    margin-bottom: 30px;
+  }
+
+  .related {
+    margin-top: 54px;
+  }
+
+  .back-nav {
+    margin-top: 36px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+  }
+</style>

@@ -1,0 +1,166 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import EntryRow from '@/components/EntryRow.astro';
+import EmptyState from '@/components/EmptyState.astro';
+import {
+  PRINCIPLES,
+  SITE_SUBTITLE,
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  GITHUB_URL,
+} from '@/consts';
+import { featuredOrLatest, publishedAndSorted } from '@/utils/content';
+
+const env = import.meta.env as unknown as Record<string, string | undefined>;
+
+const projects = featuredOrLatest(await getCollection('projects'), 3, env);
+const journalPosts = publishedAndSorted(await getCollection('journal'), env).slice(0, 3);
+const lifePosts = publishedAndSorted(await getCollection('life'), env).slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_TITLE,
+  url: 'https://yaojint.github.io/',
+  description: SITE_DESCRIPTION,
+  inLanguage: 'zh-CN',
+};
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <!-- 首屏定位 -->
+  <section class="hero">
+    <div class="container">
+      <p class="module-label">YAOJINT / PERSONAL LAB</p>
+      <h1 class="hero-title">
+        把想法做成<span class="accent">作品</span>，<br />
+        把探索写成<span class="accent">记录</span>。
+      </h1>
+      <p class="hero-sub">{SITE_SUBTITLE}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/projects/">查看项目</a>
+        <a class="btn" href="/journal/">阅读探索笔记</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILD / EXPLORE / LIVE -->
+  <section class="section container" aria-label="核心理念">
+    <div class="principles">
+      {
+        PRINCIPLES.map((p) => (
+          <a class="principle" href={p.href}>
+            <span class="code">{p.code}</span>
+            <strong>{p.title}</strong>
+            <span>{p.text}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 精选项目 -->
+  <section class="section container" aria-labelledby="home-projects">
+    <p class="module-label">01 / PROJECTS</p>
+    <h2 id="home-projects">精选项目</h2>
+    {
+      projects.length > 0 ? (
+        <div class="card-grid">
+          {projects.map((p, i) => (
+            <ProjectCard project={p} index={i} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          code="EMPTY / PROJECTS"
+          title="项目正在整理中"
+          text="第一批项目还在打磨与归档，完成后会在这里展示背景、方案与结果。"
+        />
+      )
+    }
+    <p class="more-link"><a href="/projects/">查看全部项目 →</a></p>
+  </section>
+
+  <!-- 探索笔记 -->
+  <section class="section container" aria-labelledby="home-journal">
+    <p class="module-label">02 / JOURNAL</p>
+    <h2 id="home-journal">探索笔记</h2>
+    {
+      journalPosts.length > 0 ? (
+        <div class="entry-list">
+          {journalPosts.map((post) => (
+            <EntryRow entry={post} collection="journal" />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          code="EMPTY / JOURNAL"
+          title="探索笔记即将开始"
+          text="关于 AI 与技术、科研方法、数字生活的记录正在酝酿，欢迎稍后再来看看。"
+        />
+      )
+    }
+    <p class="more-link"><a href="/journal/">阅读全部探索 →</a></p>
+  </section>
+
+  <!-- 关于简介 -->
+  <section class="section container" aria-labelledby="home-about">
+    <p class="module-label">03 / ABOUT</p>
+    <div class="reading">
+      <h2 id="home-about">关于我</h2>
+      <p>
+        这里是一个个人实验室：一边把感兴趣的问题做成看得见摸得着的作品，
+        一边把过程中的方法、踩坑与思考整理成可以回看的记录。
+      </p>
+      <p>如果某个项目或某篇笔记对你有启发，欢迎通过 GitHub 与我交流。</p>
+      <div class="hero-actions">
+        <a class="btn" href="/about/">了解更多</a>
+        <a class="btn" href={GITHUB_URL} rel="me noopener" target="_blank">GitHub 主页</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 生活记录 -->
+  <section class="section container" aria-labelledby="home-life">
+    <p class="module-label">04 / LIFE</p>
+    <h2 id="home-life">生活记录</h2>
+    {
+      lifePosts.length > 0 ? (
+        <div class="entry-list">
+          {lifePosts.map((post) => (
+            <EntryRow entry={post} collection="life" />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          code="EMPTY / LIFE"
+          title="生活记录待更新"
+          text="读书、学习、旅行与日常观察会慢慢沉淀在这里。"
+        />
+      )
+    }
+    <p class="more-link"><a href="/life/">查看生活记录 →</a></p>
+  </section>
+
+  <!-- 联系入口 -->
+  <section class="section container" aria-labelledby="home-contact">
+    <p class="module-label">05 / CONTACT</p>
+    <div class="reading">
+      <h2 id="home-contact">保持联系</h2>
+      <p>对我的项目或笔记有想法？欢迎来聊聊。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/contact/">联系方式</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .more-link {
+    margin-top: 22px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+  }
+</style>

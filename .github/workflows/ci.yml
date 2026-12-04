@@ -1,0 +1,56 @@
+name: CI
+
+# Pull Request 只执行检查，不部署生产网站。
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: 类型检查 / 内容校验 / 测试 / 构建
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装锁定依赖
+        run: npm ci
+
+      - name: 类型检查（astro check）
+        run: npm run check
+
+      - name: 内容校验（schema / slug / 链接 / 封面 alt）
+        run: npm run check:content
+
+      - name: 单元测试（发布规则 / 阅读时间 / 目录 / 相关文章）
+        run: npm run test
+
+      - name: 正式构建
+        run: npm run build
+
+      - name: 生成 Pagefind 搜索索引
+        run: npm run build:search
+
+      - name: 构建产物检查（草稿隔离 / 密钥扫描 / 必备资源）
+        run: npm run check:dist
+
+      - name: 安装 Chrome（浏览器测试）
+        uses: browser-actions/setup-chrome@3d165163faaac88a337a8dc1e4a353e969e68adf # v2.1.0
+
+      - name: 浏览器端 E2E 测试
+        run: npm run test:e2e

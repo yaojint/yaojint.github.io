@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import EntryRow from '@/components/EntryRow.astro';
+import EmptyState from '@/components/EmptyState.astro';
+import FilterBar from '@/components/FilterBar.astro';
+import { collectTaxonomies, publishedAndSorted } from '@/utils/content';
+
+const env = import.meta.env as unknown as Record<string, string | undefined>;
+const posts = publishedAndSorted(await getCollection('journal'), env);
+const { categories, tags } = collectTaxonomies(posts);
+---
+
+<BaseLayout
+  title="探索"
+  description="AI 与技术、科研笔记、数字生活、职业与成长——记录尝试，也整理方法。"
+>
+  <section class="section container">
+    <p class="module-label">JOURNAL / 探索</p>
+    <h1>探索笔记</h1>
+    <p class="page-intro">
+      记录尝试，也整理方法。关于 AI 与技术、科研方法、数字生活与成长的长期笔记。
+    </p>
+
+    <FilterBar categories={categories} tags={tags} />
+    <p class="filter-count mono" data-filter-count aria-live="polite"></p>
+
+    {
+      posts.length > 0 ? (
+        <div class="entry-list">
+          {posts.map((post) => (
+            <div
+              data-filterable
+              data-category={post.data.category}
+              data-tags={post.data.tags.join(' ')}
+            >
+              <EntryRow entry={post} collection="journal" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          code="EMPTY / JOURNAL"
+          title="探索笔记即将开始"
+          text="第一篇文章正在撰写中。这里会沉淀技术实践的方法与思考，欢迎稍后再来。"
+        />
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    color: var(--text-muted);
+    max-width: 640px;
+    margin-bottom: 26px;
+  }
+
+  .filter-count {
+    font-size: var(--fs-meta);
+    color: var(--text-muted);
+    min-height: 1.2em;
+  }
+</style>

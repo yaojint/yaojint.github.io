@@ -1,0 +1,128 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Toc from '@/components/Toc.astro';
+import EntryRow from '@/components/EntryRow.astro';
+import {
+  estimateReadingTime,
+  extractToc,
+  formatDate,
+  publishedAndSorted,
+  relatedEntries,
+} from '@/utils/content';
+
+export async function getStaticPaths() {
+  const env = import.meta.env as unknown as Record<string, string | undefined>;
+  // 仅可发布内容生成详情页——草稿不会产生任何公开页面
+  const posts = publishedAndSorted(await getCollection('journal'), env);
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post, all: posts },
+  }));
+}
+
+const { post, all } = Astro.props;
+const { Content } = await render(post);
+const toc = extractToc(post.body ?? '');
+const readingTime = estimateReadingTime(post.body ?? '');
+const related = relatedEntries(post, all, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  ...(post.data.updatedDate && { dateModified: post.data.updatedDate.toISOString() }),
+  inLanguage: 'zh-CN',
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  ogType="article"
+  publishedTime={post.data.date.toISOString()}
+  readingProgress
+  jsonLd={jsonLd}
+>
+  <article class="section container">
+    <div class="reading">
+      <p class="module-label">JOURNAL / 探索</p>
+      <h1>{post.data.title}</h1>
+      <div class="post-meta">
+        <span class="mono">{formatDate(post.data.date)}</span>
+        {
+          post.data.updatedDate && (
+            <span class="mono">更新于 {formatDate(post.data.updatedDate)}</span>
+          )
+        }
+        <span class="badge-category">{post.data.category}</span>
+        <span class="mono">约 {readingTime} 分钟</span>
+      </div>
+      {
+        post.data.tags.length > 0 && (
+          <div class="tag-row">
+            {post.data.tags.map((t) => (
+              <span class="tag">{t}</span>
+            ))}
+          </div>
+        )
+      }
+      <Toc items={toc} />
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="reading related" aria-labelledby="related-heading">
+          <h2 id="related-heading">相关文章</h2>
+          <div class="entry-list">
+            {related.map((p) => (
+              <EntryRow entry={p} collection="journal" showCategory={false} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <nav class="reading back-nav" aria-label="返回">
+      <a href="/journal/">← 返回探索笔记</a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    margin-bottom: 14px;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .toc {
+    margin-bottom: 30px;
+  }
+
+  .related {
+    margin-top: 54px;
+  }
+
+  .back-nav {
+    margin-top: 36px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+  }
+</style>

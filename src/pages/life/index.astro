@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import EntryRow from '@/components/EntryRow.astro';
+import EmptyState from '@/components/EmptyState.astro';
+import FilterBar from '@/components/FilterBar.astro';
+import { collectTaxonomies, publishedAndSorted } from '@/utils/content';
+
+const env = import.meta.env as unknown as Record<string, string | undefined>;
+const posts = publishedAndSorted(await getCollection('life'), env);
+const { categories, tags } = collectTaxonomies(posts);
+---
+
+<BaseLayout
+  title="生活"
+  description="生活观察、读书笔记、学习记录、旅行与日常思考——关注技术，也感受日常。"
+>
+  <section class="section container">
+    <p class="module-label">LIFE / 生活</p>
+    <h1>生活记录</h1>
+    <p class="page-intro">
+      关注技术，也感受日常。这里收藏生活观察、读书笔记、学习记录与旅行中的思考。
+    </p>
+
+    <FilterBar categories={categories} tags={tags} />
+    <p class="filter-count mono" data-filter-count aria-live="polite"></p>
+
+    {
+      posts.length > 0 ? (
+        <div class="entry-list">
+          {posts.map((post) => (
+            <div
+              data-filterable
+              data-category={post.data.category}
+              data-tags={post.data.tags.join(' ')}
+            >
+              <EntryRow entry={post} collection="life" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          code="EMPTY / LIFE"
+          title="生活记录待更新"
+          text="读书、学习、旅行与日常观察会慢慢沉淀在这里，敬请期待。"
+        />
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    color: var(--text-muted);
+    max-width: 640px;
+    margin-bottom: 26px;
+  }
+
+  .filter-count {
+    font-size: var(--fs-meta);
+    color: var(--text-muted);
+    min-height: 1.2em;
+  }
+</style>

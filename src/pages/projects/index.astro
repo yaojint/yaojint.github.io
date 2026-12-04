@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import EmptyState from '@/components/EmptyState.astro';
+import FilterBar from '@/components/FilterBar.astro';
+import { collectTaxonomies, publishedAndSorted } from '@/utils/content';
+
+const env = import.meta.env as unknown as Record<string, string | undefined>;
+const projects = publishedAndSorted(await getCollection('projects'), env);
+const { categories, tags } = collectTaxonomies(projects);
+---
+
+<BaseLayout
+  title="项目"
+  description="科研探索、工程实践、开源项目与个人创作——从问题出发形成的具体作品。"
+>
+  <section class="section container">
+    <p class="module-label">PROJECTS / 项目</p>
+    <h1>项目</h1>
+    <p class="page-intro">
+      从问题出发，形成具体作品。每个项目都记录背景、方案选择、结果与局限。
+    </p>
+
+    <FilterBar categories={categories} tags={tags} />
+    <p class="filter-count mono" data-filter-count aria-live="polite"></p>
+
+    {
+      projects.length > 0 ? (
+        <div class="card-grid">
+          {projects.map((p, i) => (
+            <div
+              data-filterable
+              data-category={p.data.category}
+              data-tags={p.data.tags.join(' ')}
+            >
+              <ProjectCard project={p} index={i} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          code="EMPTY / PROJECTS"
+          title="项目正在整理中"
+          text="第一批项目还在打磨与归档，完成后会在这里展示。也欢迎去探索笔记看看过程中的思考。"
+        />
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    color: var(--text-muted);
+    max-width: 640px;
+    margin-bottom: 26px;
+  }
+
+  .filter-count {
+    font-size: var(--fs-meta);
+    color: var(--text-muted);
+    min-height: 1.2em;
+  }
+</style>

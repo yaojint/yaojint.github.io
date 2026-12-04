@@ -1,0 +1,35 @@
+{
+  "name": "yaojint-personal-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "yaojint / Personal Lab - personal website built with Astro",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:search": "pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:content": "node scripts/validate-content.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "verify": "npm run check && npm run check:content && npm run test && npm run build && npm run build:search && npm run check:dist"
+  },
+  "dependencies": {
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "5.18.2",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "pagefind": "1.6.0",
+    "playwright-core": "1.65.2",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

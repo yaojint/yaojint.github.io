@@ -1,0 +1,30 @@
+# build output
+dist/
+# E2E 测试构建产物（含测试夹具，绝不提交）
+dist-e2e/
+# generated types
+.astro/
+# pagefind index
+pagefind/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.production
+.env.local
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# test artifacts
+tests/e2e/artifacts/
+test-results/

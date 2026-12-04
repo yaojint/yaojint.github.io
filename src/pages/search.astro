@@ -1,0 +1,72 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="搜索"
+  description="在全站公开内容中搜索：项目、探索笔记与生活记录。"
+  noindex
+>
+  <section class="section container">
+    <div class="reading">
+      <p class="module-label">SEARCH / 搜索</p>
+      <h1>搜索</h1>
+      <p class="page-intro">
+        搜索范围覆盖全站已公开的项目、探索笔记与生活记录。支持中文与中英文混合查询。
+      </p>
+
+      <div class="search-panel">
+        <!-- Pagefind UI：构建后自动生成索引，仅索引公开内容 -->
+        <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+        <script src="/pagefind/pagefind-ui.js" is:inline></script>
+        <div id="search"></div>
+        <noscript>
+          <p>
+            搜索功能需要启用 JavaScript。你仍然可以通过
+            <a href="/projects/">项目</a>、<a href="/journal/">探索</a>、
+            <a href="/life/">生活</a> 列表浏览全部公开内容。
+          </p>
+        </noscript>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof PagefindUI === 'undefined') {
+        const el = document.querySelector('#search');
+        if (el) {
+          el.innerHTML =
+            '<p style="color:var(--text-muted)">搜索索引尚未生成（开发模式）。执行正式构建后即可使用搜索。</p>';
+        }
+        return;
+      }
+      new PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+        placeholder: '输入关键词，例如：Astro、项目、笔记',
+        translations: {
+          placeholder: '输入关键词，例如：Astro、项目、笔记',
+          clear_search: '清除',
+          load_more: '加载更多结果',
+          search_label: '站内搜索',
+          filters_label: '筛选',
+          zero_results: '没有找到与「[SEARCH_TERM]」相关的内容',
+          many_results: '找到 [COUNT] 条与「[SEARCH_TERM]」相关的内容',
+          one_result: '找到 [COUNT] 条与「[SEARCH_TERM]」相关的内容',
+          alt_search: '没有找到与「[SEARCH_TERM]」相关的内容。显示与「[DIFFERENT_TERM]」相关的结果：',
+          search_suggestion: '没有找到与「[SEARCH_TERM]」相关的内容。试试以下搜索：',
+          searching: '正在搜索「[SEARCH_TERM]」…',
+        },
+      });
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+</style>
