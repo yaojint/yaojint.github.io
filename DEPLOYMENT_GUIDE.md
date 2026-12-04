@@ -43,21 +43,54 @@ gh api user --jq .login
 
 ## 3. 创建仓库并推送
 
-确认本地位于项目根目录，然后：
+### 当前本地状态（已完成，无需重复执行）
+
+以下步骤**已经完成**，列出仅为说明当前所处位置：
 
 ```bash
+# 已完成：初始化仓库（分支 main）
 git init -b main
-git add .
-git commit -m "feat: initialize personal lab website"
+
+# 已完成：仓库级提交身份（不影响全局配置）
+git config user.name "yaojint"
+git config user.email "3309370074@qq.com"
+
+# 已完成：首次提交 e4f4622（52 个文件）
+git commit -m "feat: 初始化 yaojint 个人网站（Astro + TypeScript）"
+
+# 已完成：远端地址
+git remote add origin https://github.com/yaojint/yaojint.github.io.git
+```
+
+当前审计结果：远端 `origin` 已配置，本地 `main` 有 1 个提交，工作区干净。
+
+### 你需要执行的下一步
+
+**先完成第 2 节认证**，然后二选一：
+
+#### 方式 A：用 GitHub CLI 一步创建并推送（推荐）
+
+```bash
 gh repo create yaojint/yaojint.github.io --public --source=. --remote=origin --push
 ```
 
-如果仓库已存在，先检查归属与未提交修改，再执行：
+> 注意：远端 `origin` 已存在。若上述命令因远端已存在而报错，改用下面的方式 B。
+
+#### 方式 B：网页创建仓库后推送
+
+1. 浏览器访问 <https://github.com/new>
+2. Repository name 填 `yaojint.github.io`
+3. 可见性选 **Public**
+4. **不要勾选** "Add a README file"、`.gitignore`、license（避免与本地提交冲突）
+5. 点击 Create repository
+
+然后推送：
 
 ```bash
-git remote add origin https://github.com/yaojint/yaojint.github.io.git
 git push -u origin main
 ```
+
+首次推送会弹出 Git Credential Manager 的浏览器登录窗口，用 GitHub 账号 `yaojint` 登录授权即可，**不要粘贴个人访问令牌**。
 
 > 本项目是用户主页仓库，**不设置项目 base 路径**。Astro `site` 为 `https://yaojint.github.io`，`output` 为 `static`。
 

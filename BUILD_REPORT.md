@@ -128,11 +128,11 @@
 
 | 项目 | 状态 | 原因 |
 |---|---|---|
-| 推送至 GitHub 仓库 | ⬜ 未执行 | 本机无 GitHub 认证（未安装 gh CLI，Git Credential Manager 无 github.com 凭据），且 Git 身份（user.name / user.email）尚未配置 |
-| 创建 `yaojint.github.io` 仓库 | ⬜ 未执行 | 同上，需认证。匿名查询返回 404（仓库不存在），账号 `yaojint` 存在（API 200） |
+| 推送至 GitHub 仓库 | ⬜ 未执行 | 本机无 GitHub 认证（未安装 gh CLI，Git Credential Manager 无 github.com 凭据）。匿名查询返回 404（仓库不存在），账号 `yaojint` 存在（API 200） |
+| 创建 `yaojint.github.io` 仓库 | ⬜ 未执行 | 同上，需认证后创建 |
 | 配置 Pages Source 为 GitHub Actions | ⬜ 未执行 | 需仓库权限 |
 | 线上访问验证 `https://yaojint.github.io/` | ⬜ 未执行 | 尚未部署，无线上内容可验证 |
-| Git 提交 | ⬜ 未完成 | 等待确认提交身份 |
+| Git 本地提交 | ✅ 已完成 | 提交 `e4f4622`，分支 `main`，52 个文件，工作区干净；远端 `origin` 已配置 |
 
 具体操作步骤见 `DEPLOYMENT_GUIDE.md`。
 
@@ -144,7 +144,8 @@
 |---|---|
 | 本地完成 | ✅ 已完成（源码、设计系统、内容集合、工作流配置、交付文档） |
 | 检查通过 | ✅ 已通过（类型检查、内容校验、单元测试、构建、产物检查、E2E 81 项） |
-| 已推送 | ⬜ 未推送 |
+| 本地已提交 | ✅ 已提交（`e4f4622`，分支 `main`） |
+| 已推送 | ⬜ 未推送（缺 GitHub 认证） |
 | 已部署 | ⬜ 未部署 |
 | 线上已验证 | ⬜ 未验证 |
 
