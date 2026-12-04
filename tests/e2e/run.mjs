@@ -80,7 +80,33 @@ const base = `http://127.0.0.1:${server.address().port}`;
 console.log(`  服务器: ${base}`);
 
 console.log('步骤 3/3：执行浏览器测试…\n');
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+/**
+ * 启动浏览器。
+ * - 本地（Windows/macOS）：使用本机已安装的 Chrome（channel: 'chrome'）。
+ * - CI（Linux）：browser-actions/setup-chrome 会把 Chrome 装到标准路径并设置
+ *   CHROME_PATH / Chrome 可执行文件位置；这里按优先级探测，兼容两种环境，
+ *   避免在 CI 上因找不到 channel 而失败。
+ */
+function resolveChromePath() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    process.env.CHROME_BIN,
+    '/opt/hostedtoolcache/setup-chrome/chromium/stable/x64/chrome-linux64/chrome',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ].filter(Boolean);
+  return candidates.find((p) => existsSync(p));
+}
+
+const chromePath = resolveChromePath();
+const browser = await chromium.launch(
+  chromePath
+    ? { executablePath: chromePath, headless: true }
+    : { channel: 'chrome', headless: true },
+);
+console.log(`  浏览器: ${chromePath ?? "channel 'chrome'"}`);
 
 const VIEWPORTS = [
   { name: '360px 手机', width: 360, height: 800 },

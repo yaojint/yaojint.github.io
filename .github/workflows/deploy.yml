@@ -53,7 +53,7 @@ jobs:
         run: npm run check:dist
 
       - name: 安装 Chrome（浏览器测试）
-        uses: browser-actions/setup-chrome@3d165163faaac88a337a8dc1e4a353e969e68adf # v2.1.0
+        uses: browser-actions/setup-chrome@2e1d749697dd1612b833dba4a722266286fbefcd # v2.1.2
 
       - name: 浏览器端 E2E 测试
         run: npm run test:e2e
@@ -62,7 +62,7 @@ jobs:
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
 
       - name: 上传验证过的产物
-        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b6aafb5e0fadc0eb955 # v4.0.0
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ./dist
 

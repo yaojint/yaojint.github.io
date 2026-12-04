@@ -50,7 +50,7 @@ jobs:
         run: npm run check:dist
 
       - name: 安装 Chrome（浏览器测试）
-        uses: browser-actions/setup-chrome@3d165163faaac88a337a8dc1e4a353e969e68adf # v2.1.0
+        uses: browser-actions/setup-chrome@2e1d749697dd1612b833dba4a722266286fbefcd # v2.1.2
 
       - name: 浏览器端 E2E 测试
         run: npm run test:e2e
