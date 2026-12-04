@@ -28,3 +28,7 @@ Thumbs.db
 # test artifacts
 tests/e2e/artifacts/
 test-results/
+
+# 临时诊断文件（API 响应、日志包等，禁止提交）
+/_*.json
+/_*.zip
